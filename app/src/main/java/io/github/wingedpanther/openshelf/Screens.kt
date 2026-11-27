@@ -1994,11 +1994,11 @@ private fun ProxyDialog(onClose: () -> Unit) {
             }
             Row(Modifier.padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Pill(str(R.string.action_save), {
-                    Prefs.setProxy(text)
+                    Prefs.saveProxy(text)
                     onClose()
                 }, solid = true)
                 Pill(str(R.string.action_clear), {
-                    Prefs.setProxy("")
+                    Prefs.saveProxy("")
                     onClose()
                 })
             }

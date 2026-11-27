@@ -772,7 +772,7 @@ object Prefs {
     var proxy by mutableStateOf("")
         private set
 
-    fun setProxy(spec: String) {
+    fun saveProxy(spec: String) {
         proxy = spec.trim()
         file.edit().putString("proxy", proxy).apply()
         Net.apply(proxy)
