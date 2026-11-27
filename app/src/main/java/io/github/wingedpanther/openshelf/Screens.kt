@@ -2007,6 +2007,7 @@ private fun ProxyDialog(onClose: () -> Unit) {
     LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
 }
 
+@Composable
 private fun PinSetup(onDone: () -> Unit) {
     val ctx = LocalContext.current
     if (Lock.on) {
