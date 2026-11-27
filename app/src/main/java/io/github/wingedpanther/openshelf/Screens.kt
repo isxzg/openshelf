@@ -1964,7 +1964,6 @@ private fun RestoreDialog(openApp: (String) -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
-@Composable
 private fun ProxyDialog(onClose: () -> Unit) {
     var text by remember { mutableStateOf(Prefs.proxy) }
     val field = remember { FocusRequester() }
