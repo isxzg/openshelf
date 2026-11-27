@@ -204,7 +204,11 @@
     <string name="set_cache">下载缓存</string>
     <string name="cache_value">%1$s · 清除</string>
     <string name="set_cache_help">下载的 APK 文件会保存在这里，以便你无需重新下载即可重新安装。按 OK 键清除。</string>
-    <string name="set_about">关于</string>
+        <string name="set_proxy">代理</string>
+    <string name="set_proxy_help">让 GitHub 请求走 HTTP 代理，格式 host:port，例如 192.168.1.218:7890。留空表示直连。修改后立即生效。</string>
+    <string name="action_save">保存</string>
+    <string name="action_clear">清除</string>
+<string name="set_about">关于</string>
     <string name="about_value">Open Shelf %1$s</string>
     <string name="about_help">Open Shelf 是基于 GPL-3.0 的开源软件，位于 github.com/wingedpanther/openshelf。应用名称、配图和版本发布来自各项目的 GitHub 代码仓库。</string>
     <string name="settings_footer">版本 %1$s · %2$s 个应用</string>

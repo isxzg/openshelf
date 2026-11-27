@@ -190,7 +190,7 @@ object Installer {
     private suspend fun downloadAttempt(ctx: Context, apk: Apk, part: File, progress: (Long, Long, Long) -> Unit) {
         withContext(Dispatchers.IO) {
             val have = part.length()
-            val conn = (URL(apk.url).openConnection() as HttpURLConnection).apply {
+            val conn = Net.open(apk.url).apply {
                 instanceFollowRedirects = true
                 connectTimeout = 15_000
                 readTimeout = 30_000

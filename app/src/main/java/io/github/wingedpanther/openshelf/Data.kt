@@ -300,7 +300,7 @@ object SelfUpdate {
 }
 
 fun fetchBytes(url: String): ByteArray {
-    val conn = URL(url).openConnection() as HttpURLConnection
+    val conn = Net.open(url)
     return try {
         conn.connectTimeout = 15_000
         conn.readTimeout = 60_000
@@ -316,7 +316,7 @@ class RateLimited(val until: Long) : java.io.IOException("GitHub rate limit")
 
 fun fetchText(url: String, token: String = if (url.startsWith(GitHub.API)) Prefs.githubToken else ""): String {
     if (url.startsWith(GitHub.API) && GitHub.limited) throw RateLimited(GitHub.limitedUntil)
-    val conn = URL(url).openConnection() as HttpURLConnection
+    val conn = Net.open(url)
     return try {
         conn.connectTimeout = 15_000
         conn.readTimeout = 15_000
@@ -619,7 +619,7 @@ object Images {
     }
 
     private fun download(url: String, file: File) {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+        val conn = Net.open(url).apply {
             connectTimeout = 10_000
             readTimeout = 20_000
             setRequestProperty("User-Agent", "OpenShelf (+https://github.com/wingedpanther/openshelf)")
@@ -720,6 +720,41 @@ object Device {
     fun clearCache(ctx: Context) { cacheDirs(ctx).forEach { d -> d.listFiles()?.forEach { it.delete() } } }
 }
 
+object Net {
+    @Volatile var proxyHost: String = ""
+    @Volatile var proxyPort: Int = 0
+
+    fun apply(spec: String) {
+        val s = spec.trim().removePrefix("http://").removePrefix("https://").removeSuffix("/")
+        if (s.isEmpty()) {
+            proxyHost = ""
+            proxyPort = 0
+            return
+        }
+        val cut = s.lastIndexOf(':')
+        val host = if (cut > 0) s.substring(0, cut).trim() else s
+        val port = if (cut > 0) s.substring(cut + 1).trim().toIntOrNull() ?: 0 else 0
+        if (host.isEmpty() || port !in 1..65535) {
+            proxyHost = ""
+            proxyPort = 0
+            return
+        }
+        proxyHost = host
+        proxyPort = port
+    }
+
+    private fun proxy(): java.net.Proxy? {
+        val h = proxyHost
+        return if (h.isEmpty() || proxyPort <= 0) null
+        else java.net.Proxy(java.net.Proxy.Type.HTTP, java.net.InetSocketAddress(h, proxyPort))
+    }
+
+    fun open(url: String): HttpURLConnection {
+        val p = proxy()
+        return (if (p == null) URL(url).openConnection() else URL(url).openConnection(p)) as HttpURLConnection
+    }
+}
+
 object Prefs {
     val accents = listOf(
         Triple(R.string.accent_sage, 0xFF3F6F55, 0xFF7DB592),
@@ -733,6 +768,15 @@ object Prefs {
 
     var hideStreams by mutableStateOf(true)
         private set
+
+    var proxy by mutableStateOf("")
+        private set
+
+    fun setProxy(spec: String) {
+        proxy = spec.trim()
+        file.edit().putString("proxy", proxy).apply()
+        Net.apply(proxy)
+    }
 
     var autoCheckSelf by mutableStateOf(true)
         private set
@@ -802,6 +846,8 @@ object Prefs {
         githubToken = file.getString("githubToken", "").orEmpty()
         appSort = file.getInt("appSort", 0).coerceIn(0..2)
         language = file.getInt("language", 0).coerceIn(languages.indices)
+        proxy = file.getString("proxy", "") ?: ""
+        Net.apply(proxy)
     }
 
     fun nextTheme() {

@@ -118,7 +118,7 @@ object ManualLinks {
     }
 
     private suspend fun downloadTo(url: String, file: File) = withContext(Dispatchers.IO) {
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val conn = Net.open(url)
         conn.instanceFollowRedirects = true
         conn.connectTimeout = 15_000
         conn.readTimeout = 60_000

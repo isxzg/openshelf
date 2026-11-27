@@ -1739,6 +1739,7 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
     var showDiscord by remember { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
     var showPin by remember { mutableStateOf(false) }
+    var showProxy by remember { mutableStateOf(false) }
     var showBackup by remember { mutableStateOf(false) }
     var showPhone by remember { mutableStateOf(false) }
     var showRestore by remember { mutableStateOf(false) }
@@ -1760,6 +1761,8 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
             str(R.string.set_key_help)),
         Setting(str(R.string.set_pin), str(if (Lock.on) R.string.on else R.string.off),
             str(R.string.set_pin_help)) { showPin = true },
+        Setting(str(R.string.set_proxy), Prefs.proxy.ifEmpty { str(R.string.off) },
+            str(R.string.set_proxy_help)) { showProxy = true },
         Setting(str(R.string.set_self_update), str(if (Prefs.autoCheckSelf) R.string.on else R.string.off),
             str(R.string.set_self_update_help)) { Prefs.toggleAutoCheck() },
         Setting(str(R.string.set_catalog), str(R.string.catalog_value, Fmt.count(Catalog.apps.size), Fmt.shortDate(Catalog.generated)),
@@ -1825,6 +1828,7 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
     if (showDiscord) DiscordDialog { showDiscord = false }
     if (showReport) ReportDialog { showReport = false }
     if (showPin) PinSetup { showPin = false }
+    if (showProxy) ProxyDialog { showProxy = false }
     if (showBackup) BackupDialog(backup) { showBackup = false }
     if (showPhone) PhoneDialog { showPhone = false }
     if (showRestore) RestoreDialog(openApp) { showRestore = false }
@@ -1960,6 +1964,50 @@ private fun RestoreDialog(openApp: (String) -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
+@Composable
+private fun ProxyDialog(onClose: () -> Unit) {
+    var text by remember { mutableStateOf(Prefs.proxy) }
+    val field = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.width(660.dp).shadow(16.dp, RoundedCornerShape(18.dp))
+                .background(C.Mat, RoundedCornerShape(18.dp)).padding(28.dp),
+        ) {
+            T(str(R.string.set_proxy), 22.sp, weight = FontWeight.SemiBold, tight = true)
+            T(str(R.string.set_proxy_help), 14.5.sp, Modifier.padding(top = 8.dp), color = C.Ink2)
+            Box(
+                Modifier.padding(top = 18.dp).fillMaxWidth().height(58.dp)
+                    .background(C.WallDeep, RoundedCornerShape(14.dp)).padding(horizontal = 18.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                BasicTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                    textStyle = TextStyle(fontFamily = Geist, fontSize = 20.sp, color = C.Ink),
+                    cursorBrush = SolidColor(C.accent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(field),
+                )
+                if (text.isEmpty()) T("192.168.1.218:7890", 20.sp, color = C.Stone)
+            }
+            Row(Modifier.padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Pill(str(R.string.action_save), {
+                    Prefs.setProxy(text)
+                    onClose()
+                }, solid = true)
+                Pill(str(R.string.action_clear), {
+                    Prefs.setProxy("")
+                    onClose()
+                })
+            }
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
+}
+
 private fun PinSetup(onDone: () -> Unit) {
     val ctx = LocalContext.current
     if (Lock.on) {

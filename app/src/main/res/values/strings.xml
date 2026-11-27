@@ -210,7 +210,11 @@
     <string name="set_cache">Download cache</string>
     <string name="cache_value">%1$s · Clear</string>
     <string name="set_cache_help">Downloaded APK files are kept here so you can reinstall without downloading again. Press OK to clear them.</string>
-    <string name="set_about">About</string>
+        <string name="set_proxy">Proxy</string>
+    <string name="set_proxy_help">Send GitHub requests through an HTTP proxy, host:port, for example 192.168.1.218:7890. Leave empty to connect directly. Changing it takes effect immediately.</string>
+    <string name="action_save">Save</string>
+    <string name="action_clear">Clear</string>
+<string name="set_about">About</string>
     <string name="about_value">Open Shelf %1$s</string>
     <string name="about_help">Open Shelf is open source under GPL-3.0, at github.com/wingedpanther/openshelf. App names, art and releases come from each project’s GitHub repository.</string>
     <string name="settings_footer">Version %1$s · %2$s apps</string>
